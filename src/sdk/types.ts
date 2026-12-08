@@ -189,6 +189,8 @@ export interface CanvasCreationPreferences {
 }
 
 export interface CanvasEditorProps {
+  /** Controls the drawing display and controls. Defaults to light. */
+  colorMode?: 'light' | 'dark'
   /** Controlled personal view. Omitted preserves existing local view behavior. */
   viewPreferences?: CanvasViewPreferences
   onViewPreferencesChange?: (next: CanvasViewPreferences) => void

@@ -21,6 +21,7 @@ import '@leafer-in/arrow'
 import '@leafer-in/text-editor'
 import './thinking/SlateTextEditor'
 import './thinking/PlainTextEditor'
+import { setCanvasDarkMode, displayColor } from './appearance'
 import { richContainer } from './thinking/richBounds'
 import { fitNoteContent, prepareNoteLayout } from './thinking/noteLayout'
 import { applyNotePreset } from './thinking/noteStyles'
@@ -248,6 +249,10 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
   const groupFlagPhasesRef = useRef(new WeakMap<IUI, GroupViewFlag>())
   const clipboardRef = useRef<Record<string, unknown>[]>([])
   const [app, setApp] = useState<App | null>(null)
+  useEffect(() => {
+    if (!app) return
+    setCanvasDarkMode(app, props.colorMode === 'dark')
+  }, [app, props.colorMode])
   const [activeKey, setActiveKey] = useState('init')
   const [extensionValues, setExtensionValues] = useState<Record<string, Record<string, unknown>>>(() => Object.fromEntries((props.elementExtensions || []).map(extension => [extension.type, Object.fromEntries((extension.properties || []).map(property => [property.key, property.defaultValue]))])))
   const extensionValuesRef = useRef(extensionValues)
@@ -1076,6 +1081,7 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
     })
     installContainedSelection(instance)
     appRef.current = instance
+    setCanvasDarkMode(instance, propsRef.current.colorMode === 'dark')
     setRichExtensions(instance, () => propsRef.current.richTextExtensions || [])
     setSlateTranslator(instance, key => tRef.current(key))
     const initialModel = propsRef.current.model
@@ -2191,7 +2197,7 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
 
   const locale = resolveLocale(props.locale)
   return <CanvasI18nProvider locale={locale} messages={messages}>
-  <div data-aidcanvas="" lang={locale === 'zh' ? 'zh-CN' : locale} tabIndex={0} onFocus={() => setFocused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false) }} onPointerDown={e => { if (!(e.target as HTMLElement).closest('button,input,textarea,[contenteditable]')) e.currentTarget.focus() }} onDoubleClickCapture={e => { if (isReadOnly) e.stopPropagation() }} className={`canvas-app thinking-canvas${shapesOpen ? ' is-shapes-open' : ''}${outlineOpen ? ' is-drawer-open' : ''}${isReadOnly ? ' is-readonly' : ''}${props.className ? ` ${props.className}` : ''}`} style={{ ...props.theme, ...props.style, ...(backgroundColor ? { '--aidcanvas-background': backgroundColor } : {}) }}>
+  <div data-aidcanvas="" data-color-mode={props.colorMode ?? 'light'} lang={locale === 'zh' ? 'zh-CN' : locale} tabIndex={0} onFocus={() => setFocused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false) }} onPointerDown={e => { if (!(e.target as HTMLElement).closest('button,input,textarea,[contenteditable]')) e.currentTarget.focus() }} onDoubleClickCapture={e => { if (isReadOnly) e.stopPropagation() }} className={`canvas-app thinking-canvas${shapesOpen ? ' is-shapes-open' : ''}${outlineOpen ? ' is-drawer-open' : ''}${isReadOnly ? ' is-readonly' : ''}${props.className ? ` ${props.className}` : ''}`} style={{ ...props.theme, ...props.style, ...(backgroundColor ? { '--aidcanvas-background': displayColor(backgroundColor, 'surface') } : {}) }}>
     {toast && <div className="toast">{toast}</div>}
     {props.showHeader !== false && <header className="app-header">
       <div className="header-actions board-header-panel">

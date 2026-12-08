@@ -114,3 +114,5 @@ Presence also includes optional `cursor: { x, y }` in scene coordinates for remo
 Rich row actions follow the hovered or active paragraph in a floating left gutter. Heading/list/task and alignment commands target that row. The formatting toolbar waits for mouse or keyboard selection to end, then appears above the selected range (below only when viewport space requires it).
 
 Personal view and creation defaults are controlled through `viewPreferences` / `onViewPreferencesChange` and `creationPreferences` / `onCreationPreferencesChange`. The host owns scoped browser persistence. Validate exact version-1 records with `isCanvasViewPreferences` and `isCanvasCreationPreferences` (also available through the pure `@smartdoca/canvas/preferences` entry). Existing content is untouched; see [the preference API](docs/PREFERENCES.md).
+
+Pass `colorMode="dark"` to `CanvasEditor` to switch the drawing and controls to dark display. The default is light.

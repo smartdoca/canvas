@@ -15,6 +15,7 @@ import { Editable, Slate, ReactEditor, withReact, type RenderLeafProps } from 's
 import { TextEditor } from '@leafer-in/text-editor'
 import { registerInnerEditor } from '@leafer-in/editor'
 import { PointerEvent, type Group, type Text } from 'leafer-ui'
+import { displayColor } from '../appearance'
 import { translate } from '../../../i18n/translate'
 import type { MessageKey } from '../../../i18n/en'
 import type { Json } from '../../../model'
@@ -205,7 +206,8 @@ class CanvasSlateEditor extends TextEditor {
     super.onUpdate()
     // The native text editor assigns white-space:normal and flex layout. Slate
     // needs preserved spaces and normal block flow for its DOM offsets/caret.
-    this.editDom.style.caretColor = caretColor(textBackground(this.editTarget))
+    this.editDom.style.caretColor = `light-dark(${caretColor(textBackground(this.editTarget))}, #f0f1f3)`
+    if (this.editDom.style.color) this.editDom.style.color = displayColor(this.editDom.style.color)
     this.editDom.style.whiteSpace = 'pre-wrap'
     this.editDom.style.display = 'block'
     this.editDom.style.overflowWrap = 'anywhere'
@@ -422,7 +424,7 @@ export function SlateSurface({ editor, value, baseSize, baseBold = false, baseAl
     }} renderLeaf={({ attributes, children, leaf, text }: RenderLeafProps) => {
       const mark = leaf as RichLeaf, paragraph = editor.children[ReactEditor.findPath(editor, text)[0]] as RichValue[number]
       const content = mark.url ? <a href={safeLink(mark.url)} title={mark.url} onClick={event => { event.preventDefault(); if (event.metaKey || event.ctrlKey) window.open(safeLink(mark.url), '_blank', 'noopener,noreferrer') }}>{children}</a> : children
-      return <span {...attributes} style={{ fontWeight: mark.bold === false ? 400 : mark.bold ? 700 : undefined, fontStyle: mark.italic ? 'italic' : undefined, textDecoration: [mark.underline || mark.url ? 'underline' : '', mark.strikethrough ? 'line-through' : ''].join(' '), color: mark.color || (mark.url ? '#3370ff' : undefined), backgroundColor: mark.backgroundColor, fontSize: mark.fontSize ? `${mark.fontSize / (baseSize * headingScale(paragraph))}em` : undefined, fontFamily: mark.code ? 'ui-monospace, monospace' : undefined }}>{content}</span>
+      return <span {...attributes} style={{ fontWeight: mark.bold === false ? 400 : mark.bold ? 700 : undefined, fontStyle: mark.italic ? 'italic' : undefined, textDecoration: [mark.underline || mark.url ? 'underline' : '', mark.strikethrough ? 'line-through' : ''].join(' '), color: displayColor(mark.color || (mark.url ? '#3370ff' : undefined)), backgroundColor: mark.backgroundColor ? displayColor(mark.backgroundColor, 'surface') : undefined, fontSize: mark.fontSize ? `${mark.fontSize / (baseSize * headingScale(paragraph))}em` : undefined, fontFamily: mark.code ? 'ui-monospace, monospace' : undefined }}>{content}</span>
     }} renderElement={({ attributes, children, element }) => {
       if ('inline' in element) return <InlineElement attributes={attributes} element={element} editor={editor} extensions={extensions} canEdit={() => valid() && Boolean(runtime?.canEdit())}>{children}</InlineElement>
       const p = element as RichValue[number]
