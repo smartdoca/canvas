@@ -1,4 +1,5 @@
 import { Paint, PropertyEvent, Text } from 'leafer-ui'
+import { canvasUsesDarkColors, mapCanvasColor } from '../appearance'
 import { richContainer, richScroll } from './richBounds'
 import type { Descendant } from 'slate'
 import type { CanvasRichTextElement, CanvasResource } from '../../../sdk/types'
@@ -254,13 +255,15 @@ const fillText = Paint.fillText
 Paint.fillText = (text, canvas, options) => {
   const layout = richLayout(text as Text, Boolean(richContainer(text as Text)))
   if (!layout) { fillText(text, canvas, options); return }
+  const dark = canvasUsesDarkColors(text, options)
+  const color = (value: string, role: 'text' | 'surface') => dark ? mapCanvasColor(value, role) : value
   canvas.save()
   if (richContainer(text as Text)) { canvas.beginPath?.(); canvas.rect(0, 0, Number(text.width), Number(text.height)); canvas.clip() }
-  layout.decorations.forEach(d => { canvas.fillStyle = d.color; canvas.fillRect(d.x, d.y, d.width, d.height) })
+  layout.decorations.forEach(d => { canvas.fillStyle = color(d.color, 'surface'); canvas.fillRect(d.x, d.y, d.width, d.height) })
   layout.checkboxes.forEach(c => {
     const geometry = taskCheckboxGeometry(c)
     canvas.beginPath?.(); canvas.roundRect(geometry.x, geometry.y, geometry.size, geometry.size, geometry.radius)
-    canvas.fillStyle = c.checked ? '#3370ff' : '#ffffff'; canvas.fill()
+    canvas.fillStyle = c.checked ? '#3370ff' : color('#ffffff', 'surface'); canvas.fill()
     canvas.strokeStyle = c.checked ? '#3370ff' : '#bbbfc4'; canvas.lineWidth = geometry.border; canvas.stroke()
     if (c.checked) {
       canvas.beginPath?.(); geometry.points.forEach(([x, y], i) => { if (i) canvas.lineTo(x, y); else canvas.moveTo(x, y) })
@@ -271,15 +274,15 @@ Paint.fillText = (text, canvas, options) => {
     const image = m.resource.kind === 'image' && resourceImage(text.app, m.resource.path)
     if (image) canvas.drawImage(image, m.x, m.y, m.width, m.height)
     else {
-      canvas.fillStyle = '#f2f5fa'; canvas.fillRect(m.x, m.y, m.width, m.height)
-      canvas.fillStyle = '#3370ff'; canvas.font = '12px Arial'; canvas.fillText(m.resource.kind === 'image' ? '▧' : '▤', m.x + 8, m.y + 22)
-      canvas.fillStyle = '#1f2329'; canvas.font = '12px Arial'
+      canvas.fillStyle = color('#f2f5fa', 'surface'); canvas.fillRect(m.x, m.y, m.width, m.height)
+      canvas.fillStyle = color('#3370ff', 'text'); canvas.font = '12px Arial'; canvas.fillText(m.resource.kind === 'image' ? '▧' : '▤', m.x + 8, m.y + 22)
+      canvas.fillStyle = color('#1f2329', 'text'); canvas.font = '12px Arial'
       const name = m.resource.name || m.resource.path; canvas.fillText(name.length > m.width / 8 ? name.slice(0, Math.max(1, Math.floor(m.width / 8) - 2)) + '…' : name, m.x + 26, m.y + 22)
     }
   })
   layout.glyphs.forEach(g => {
-    if (g.background) { canvas.fillStyle = g.background; canvas.fillRect(g.x, g.y - g.size, g.width, g.size * 1.25) }
-    canvas.font = g.font; canvas.fillStyle = g.color; canvas.fillText(g.text, g.x, g.y)
+    if (g.background) { canvas.fillStyle = color(g.background, 'surface'); canvas.fillRect(g.x, g.y - g.size, g.width, g.size * 1.25) }
+    canvas.font = g.font; canvas.fillStyle = color(g.color, 'text'); canvas.fillText(g.text, g.x, g.y)
     if (g.underline) canvas.fillRect(g.x, g.y + g.size * .13, g.width, Math.max(1, g.size / 16))
     if (g.strike) canvas.fillRect(g.x, g.y - g.size * .3, g.width, Math.max(1, g.size / 16))
   })

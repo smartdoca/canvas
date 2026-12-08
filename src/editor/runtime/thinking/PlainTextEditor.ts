@@ -1,4 +1,5 @@
 import { TextEditor } from '@leafer-in/text-editor'
+import { displayColor } from '../appearance'
 import { registerInnerEditor } from '@leafer-in/editor'
 import { ancestor } from './scene'
 import type { TextSelection } from '../../../model'
@@ -48,6 +49,8 @@ class CanvasPlainTextEditor extends TextEditor {
     const text = this.editTarget, dom = this.editDom
     // An empty flex editor has no line box, so its caret ignores vertical
     // alignment. Use the same block flow for empty and populated labels.
+    if (dom.style.color) dom.style.color = displayColor(dom.style.color)
+    dom.style.caretColor = 'light-dark(currentColor, #f0f1f3)'
     dom.style.display = 'block'
     dom.style.whiteSpace = text.textWrap === 'none' || text.__.__autoWidth ? 'pre' : 'pre-wrap'
     const lineHeight = Number(text.__.__lineHeight || text.fontSize) * this.textScale
