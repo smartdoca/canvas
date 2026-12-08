@@ -3,7 +3,7 @@ import { Paint, Rect, type App } from 'leafer-ui'
 const darkApps = new WeakSet<object>()
 type PaintTarget = Parameters<typeof Paint.fill>[1]
 type RenderOptions = Parameters<typeof Paint.fill>[3]
-type ColorRole = 'text' | 'surface'
+type ColorRole = 'text' | 'stroke' | 'surface' | 'board'
 
 export function setCanvasDarkMode(app: App, dark: boolean) {
   if (dark === darkApps.has(app)) return
@@ -44,9 +44,17 @@ export function mapCanvasColor(color: string, role: ColorRole) {
   const channels = [red, green, blue]
   const minimum = Math.min(...channels), maximum = Math.max(...channels)
   const center = (minimum + maximum) / 2
-  const light = role === 'text' ? Math.max(199, 244 - center * 0.2) : 82 - center * 0.23
+  const chroma = maximum - minimum
+  const darkness = 255 - center
+  const light = {
+    text: 242 - center * 0.06,
+    stroke: 158 + chroma * 0.12,
+    surface: 42 + darkness * 0.09 + chroma * 0.23,
+    board: 21 + darkness * 0.10 + chroma * 0.09,
+  }[role]
   const halfRange = (maximum - minimum) / 2
-  const scale = halfRange ? Math.min(1, (255 - light) / halfRange, light / halfRange) : 0
+  const saturation = role === 'board' ? 0.30 : 0.57
+  const scale = halfRange ? Math.min(saturation, (255 - light) / halfRange, light / halfRange) : 0
   const result = `rgba(${channels.map(channel => Math.round(light + (channel - center) * scale)).join(',')},${alpha})`
   if (mappedColors.size >= 4096) mappedColors.clear()
   mappedColors.set(key, result)
@@ -68,7 +76,7 @@ Paint.fills = (paints, target, canvas, options) => {
 }
 const stroke = Paint.stroke
 Paint.stroke = (color, target, canvas, options) => {
-  stroke(typeof color === 'string' && canvasUsesDarkColors(target, options) ? mapCanvasColor(color, 'text') : color, target, canvas, options)
+  stroke(typeof color === 'string' && canvasUsesDarkColors(target, options) ? mapCanvasColor(color, 'stroke') : color, target, canvas, options)
 }
 
 
@@ -88,7 +96,7 @@ Rect.prototype.__drawFast = function (canvas, options) {
     },
   })
   palette.setStroke = (color, ...settings) => {
-    canvas.setStroke(typeof color === 'string' ? mapCanvasColor(color, 'text') : color, ...settings)
+    canvas.setStroke(typeof color === 'string' ? mapCanvasColor(color, 'stroke') : color, ...settings)
   }
   drawRect.call(this, palette, options)
 }

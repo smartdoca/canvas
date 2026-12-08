@@ -491,14 +491,25 @@
 [data-aidcanvas][data-color-mode="light"] { color-scheme: light; }
 .canvas-app[data-aidcanvas][data-color-mode="dark"].thinking-canvas {
   color-scheme: dark;
-  --aidcanvas-background: #121314;
-  --aidcanvas-surface: #1b1d20;
+  --aidcanvas-background: #151515;
+  --aidcanvas-surface: #23272d;
   --aidcanvas-text: #f0f1f3;
-  --aidcanvas-border: #3b4048;
+  --aidcanvas-border: #3d444e;
+  --aidcanvas-dark-line: #424a56;
+  --aidcanvas-grid-line: #a3b0c341;
+  --aidcanvas-grid-dot: #a3b0c36b;
 }
 [data-aidcanvas][data-color-mode="dark"].thinking-canvas .canvas-stage.has-grid[data-grid-pattern=lines] .canvas-host {
-  background-image: linear-gradient(#9aabc03d 1px, transparent 1px), linear-gradient(90deg, #9aabc03d 1px, transparent 1px);
+  background-image: linear-gradient(var(--aidcanvas-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--aidcanvas-grid-line) 1px, transparent 1px);
 }
 [data-aidcanvas][data-color-mode="dark"].thinking-canvas .canvas-stage.has-grid[data-grid-pattern=dots] .canvas-host {
-  background-image: radial-gradient(#9aabc05c 1px, transparent 1px);
+  background-image: radial-gradient(var(--aidcanvas-grid-dot) 1px, transparent 1px);
+}
+[data-aidcanvas][data-color-mode="dark"].thinking-canvas .board-minimap rect {
+  fill: #344661;
+  stroke: #809cc7;
+}
+[data-aidcanvas][data-color-mode="dark"].thinking-canvas .board-minimap .board-minimap-viewport {
+  fill: #86abff24;
+  stroke: #9db3ff;
 }
