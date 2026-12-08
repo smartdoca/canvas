@@ -502,7 +502,13 @@
 [data-aidcanvas][data-color-mode="dark"].thinking-canvas .canvas-stage.has-grid[data-grid-pattern=lines] .canvas-host {
   background-image: linear-gradient(var(--aidcanvas-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--aidcanvas-grid-line) 1px, transparent 1px);
 }
+[data-aidcanvas][data-color-mode="dark"].thinking-canvas .board-pattern-preview.is-lines {
+  background-image: linear-gradient(var(--aidcanvas-grid-dot) 1px, transparent 1px), linear-gradient(90deg, var(--aidcanvas-grid-dot) 1px, transparent 1px);
+}
 [data-aidcanvas][data-color-mode="dark"].thinking-canvas .canvas-stage.has-grid[data-grid-pattern=dots] .canvas-host {
+  background-image: radial-gradient(var(--aidcanvas-grid-dot) 1px, transparent 1px);
+}
+[data-aidcanvas][data-color-mode="dark"].thinking-canvas .board-pattern-preview.is-dots {
   background-image: radial-gradient(var(--aidcanvas-grid-dot) 1px, transparent 1px);
 }
 [data-aidcanvas][data-color-mode="dark"].thinking-canvas .board-minimap rect {
