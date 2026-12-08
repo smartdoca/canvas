@@ -15,7 +15,7 @@ import { Editable, Slate, ReactEditor, withReact, type RenderLeafProps } from 's
 import { TextEditor } from '@leafer-in/text-editor'
 import { registerInnerEditor } from '@leafer-in/editor'
 import { PointerEvent, type Group, type Text } from 'leafer-ui'
-import { displayColor } from '../appearance'
+import { canvasTextRole, displayColor } from '../appearance'
 import { translate } from '../../../i18n/translate'
 import type { MessageKey } from '../../../i18n/en'
 import type { Json } from '../../../model'
@@ -160,7 +160,7 @@ class CanvasSlateEditor extends TextEditor {
     }
     const initial = readRich(text)
     this.root = createRoot(mount)
-    flushSync(() => this.root!.render(<SlateSurface editor={editor} value={initial} baseSize={Number(text.fontSize || 16)} baseBold={Number(text.fontWeight || 400) >= 600} baseAlign={text.textAlign} t={this.t} runtime={resourceRuntime(app)} extensions={getRichExtensions(app)} elementId={text.id!} valid={() => Boolean(text.leafer && !text.destroyed && this.slate === editor)} onChange={() => {
+    flushSync(() => this.root!.render(<SlateSurface editor={editor} value={initial} baseSize={Number(text.fontSize || 16)} baseBold={Number(text.fontWeight || 400) >= 600} baseAlign={text.textAlign} lightPaper={canvasTextRole(text) === 'paper-ink'} t={this.t} runtime={resourceRuntime(app)} extensions={getRichExtensions(app)} elementId={text.id!} valid={() => Boolean(text.leafer && !text.destroyed && this.slate === editor)} onChange={() => {
       (app.view as HTMLElement).dispatchEvent(new Event('aidcanvas:text-selection', { bubbles: true }))
       if (this.projecting || !editor.operations.some(op => op.type !== 'set_selection')) return
       this.hasLocalEdit = true
@@ -206,8 +206,9 @@ class CanvasSlateEditor extends TextEditor {
     super.onUpdate()
     // The native text editor assigns white-space:normal and flex layout. Slate
     // needs preserved spaces and normal block flow for its DOM offsets/caret.
-    this.editDom.style.caretColor = `light-dark(${caretColor(textBackground(this.editTarget))}, #f0f1f3)`
-    if (this.editDom.style.color) this.editDom.style.color = displayColor(this.editDom.style.color)
+    const role = canvasTextRole(this.editTarget)
+    this.editDom.style.caretColor = `light-dark(${caretColor(textBackground(this.editTarget))}, ${role === 'paper-ink' ? '#26211b' : '#f0f1f3'})`
+    if (this.editDom.style.color) this.editDom.style.color = displayColor(this.editDom.style.color, role)
     this.editDom.style.whiteSpace = 'pre-wrap'
     this.editDom.style.display = 'block'
     this.editDom.style.overflowWrap = 'anywhere'
@@ -289,7 +290,7 @@ class CanvasSlateEditor extends TextEditor {
 }
 registerInnerEditor()(CanvasSlateEditor)
 
-export function SlateSurface({ editor, value, baseSize, baseBold = false, baseAlign = 'left', t, onChange, onPosition, onDone, onUndo, onRedo, onNavigate, onPaste, runtime, extensions, elementId, valid }: { runtime?: ResourceRuntime; extensions: import('../../../sdk/types').CanvasRichTextExtension[]; elementId: string; valid: () => boolean; editor: SlateEditor; value: RichValue; baseSize: number; baseBold?: boolean; baseAlign?: string; t: (key: MessageKey) => string; onChange: () => void; onPosition: () => void; onDone: () => void; onUndo: () => void; onRedo: () => void; onNavigate: (direction: number) => boolean; onPaste: (event: ClipboardEvent<HTMLDivElement>) => void }) {
+export function SlateSurface({ editor, value, baseSize, baseBold = false, baseAlign = 'left', lightPaper = false, t, onChange, onPosition, onDone, onUndo, onRedo, onNavigate, onPaste, runtime, extensions, elementId, valid }: { runtime?: ResourceRuntime; extensions: import('../../../sdk/types').CanvasRichTextExtension[]; elementId: string; valid: () => boolean; editor: SlateEditor; value: RichValue; baseSize: number; baseBold?: boolean; baseAlign?: string; lightPaper?: boolean; t: (key: MessageKey) => string; onChange: () => void; onPosition: () => void; onDone: () => void; onUndo: () => void; onRedo: () => void; onNavigate: (direction: number) => boolean; onPaste: (event: ClipboardEvent<HTMLDivElement>) => void }) {
   const settledSelection = useSettledTextSelection(editor)
   const input = useRef<HTMLInputElement>(null)
   const picker = useRef<{ kind: 'image' | 'attachment'; selection: RangeRef }>()
@@ -424,7 +425,7 @@ export function SlateSurface({ editor, value, baseSize, baseBold = false, baseAl
     }} renderLeaf={({ attributes, children, leaf, text }: RenderLeafProps) => {
       const mark = leaf as RichLeaf, paragraph = editor.children[ReactEditor.findPath(editor, text)[0]] as RichValue[number]
       const content = mark.url ? <a href={safeLink(mark.url)} title={mark.url} onClick={event => { event.preventDefault(); if (event.metaKey || event.ctrlKey) window.open(safeLink(mark.url), '_blank', 'noopener,noreferrer') }}>{children}</a> : children
-      return <span {...attributes} style={{ fontWeight: mark.bold === false ? 400 : mark.bold ? 700 : undefined, fontStyle: mark.italic ? 'italic' : undefined, textDecoration: [mark.underline || mark.url ? 'underline' : '', mark.strikethrough ? 'line-through' : ''].join(' '), color: displayColor(mark.color || (mark.url ? '#3370ff' : undefined)), backgroundColor: mark.backgroundColor ? displayColor(mark.backgroundColor, 'surface') : undefined, fontSize: mark.fontSize ? `${mark.fontSize / (baseSize * headingScale(paragraph))}em` : undefined, fontFamily: mark.code ? 'ui-monospace, monospace' : undefined }}>{content}</span>
+      return <span {...attributes} style={{ fontWeight: mark.bold === false ? 400 : mark.bold ? 700 : undefined, fontStyle: mark.italic ? 'italic' : undefined, textDecoration: [mark.underline || mark.url ? 'underline' : '', mark.strikethrough ? 'line-through' : ''].join(' '), color: displayColor(mark.color || (mark.url ? '#3370ff' : undefined), lightPaper ? 'paper-ink' : 'text'), backgroundColor: displayColor(mark.backgroundColor, lightPaper ? 'paper' : 'surface'), fontSize: mark.fontSize ? `${mark.fontSize / (baseSize * headingScale(paragraph))}em` : undefined, fontFamily: mark.code ? 'ui-monospace, monospace' : undefined }}>{content}</span>
     }} renderElement={({ attributes, children, element }) => {
       if ('inline' in element) return <InlineElement attributes={attributes} element={element} editor={editor} extensions={extensions} canEdit={() => valid() && Boolean(runtime?.canEdit())}>{children}</InlineElement>
       const p = element as RichValue[number]

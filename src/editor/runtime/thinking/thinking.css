@@ -491,7 +491,7 @@
 [data-aidcanvas][data-color-mode="light"] { color-scheme: light; }
 .canvas-app[data-aidcanvas][data-color-mode="dark"].thinking-canvas {
   color-scheme: dark;
-  --aidcanvas-background: #151515;
+  --aidcanvas-background: #191919;
   --aidcanvas-surface: #23272d;
   --aidcanvas-text: #f0f1f3;
   --aidcanvas-border: #3d444e;

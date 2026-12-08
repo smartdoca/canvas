@@ -1,5 +1,5 @@
 import { Paint, PropertyEvent, Text } from 'leafer-ui'
-import { canvasUsesDarkColors, mapCanvasColor } from '../appearance'
+import { canvasTextRole, canvasUsesDarkColors, mapCanvasColor } from '../appearance'
 import { richContainer, richScroll } from './richBounds'
 import type { Descendant } from 'slate'
 import type { CanvasRichTextElement, CanvasResource } from '../../../sdk/types'
@@ -256,10 +256,12 @@ Paint.fillText = (text, canvas, options) => {
   const layout = richLayout(text as Text, Boolean(richContainer(text as Text)))
   if (!layout) { fillText(text, canvas, options); return }
   const dark = canvasUsesDarkColors(text, options)
-  const color = (value: string, role: 'text' | 'surface') => dark ? mapCanvasColor(value, role) : value
+  const textRole = canvasTextRole(text)
+  const highlightRole = textRole === 'paper-ink' ? 'paper' : 'surface'
+  const color = (value: string, role: Parameters<typeof mapCanvasColor>[1]) => dark ? mapCanvasColor(value, role) : value
   canvas.save()
   if (richContainer(text as Text)) { canvas.beginPath?.(); canvas.rect(0, 0, Number(text.width), Number(text.height)); canvas.clip() }
-  layout.decorations.forEach(d => { canvas.fillStyle = color(d.color, 'surface'); canvas.fillRect(d.x, d.y, d.width, d.height) })
+  layout.decorations.forEach(d => { canvas.fillStyle = color(d.color, highlightRole); canvas.fillRect(d.x, d.y, d.width, d.height) })
   layout.checkboxes.forEach(c => {
     const geometry = taskCheckboxGeometry(c)
     canvas.beginPath?.(); canvas.roundRect(geometry.x, geometry.y, geometry.size, geometry.size, geometry.radius)
@@ -281,8 +283,8 @@ Paint.fillText = (text, canvas, options) => {
     }
   })
   layout.glyphs.forEach(g => {
-    if (g.background) { canvas.fillStyle = color(g.background, 'surface'); canvas.fillRect(g.x, g.y - g.size, g.width, g.size * 1.25) }
-    canvas.font = g.font; canvas.fillStyle = color(g.color, 'text'); canvas.fillText(g.text, g.x, g.y)
+    if (g.background) { canvas.fillStyle = color(g.background, highlightRole); canvas.fillRect(g.x, g.y - g.size, g.width, g.size * 1.25) }
+    canvas.font = g.font; canvas.fillStyle = color(g.color, textRole); canvas.fillText(g.text, g.x, g.y)
     if (g.underline) canvas.fillRect(g.x, g.y + g.size * .13, g.width, Math.max(1, g.size / 16))
     if (g.strike) canvas.fillRect(g.x, g.y - g.size * .3, g.width, Math.max(1, g.size / 16))
   })
