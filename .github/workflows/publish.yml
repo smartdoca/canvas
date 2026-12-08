@@ -41,6 +41,8 @@ jobs:
         run: yarn install --frozen-lockfile
       - name: Build the package
         run: yarn build:lib
+      - name: Check package types
+        run: yarn test:types
       - name: Check for an existing publication
         id: registry
         shell: bash

@@ -1,6 +1,6 @@
 {
   "name": "@smartdoca/canvas",
-  "version": "0.5.20",
+  "version": "0.5.21",
   "description": "A focused, local-first vector canvas editor built with React and LeaferJS",
   "license": "MIT",
   "keywords": [
@@ -19,19 +19,20 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/prepare-declarations.mjs",
     "check": "yarn lint && yarn type-check",
     "lint": "eslint .",
     "preview": "vite preview",
     "prepack": "yarn run check && yarn build:lib",
     "type-check": "tsc -p tsconfig.app.json --noEmit",
+    "test:types": "tsc -p tests/types/tsconfig.json && tsc -p tests/types/tsconfig.json --module node16 --moduleResolution node16 && tsc -p tests/types/tsconfig.json --module esnext --moduleResolution bundler",
     "test:model": "node --test tests/model.test.mjs tests/rich-presence.test.mjs",
     "test:browser": "playwright test",
     "bench:model": "node tests/performance/model.mjs",
     "bench:browser": "node tests/performance/browser.mjs",
     "bench:collaboration": "node tests/performance/collaboration.mjs",
     "bench:assets": "node tests/performance/assets.mjs",
-    "test": "yarn build:lib && yarn test:model && yarn test:browser",
+    "test": "yarn build:lib && yarn test:types && yarn test:model && yarn test:browser",
     "check:examples": "tsc -p tsconfig.examples.json --noEmit"
   },
   "main": "./dist/index.js",
@@ -61,7 +62,10 @@
       "types": "./dist/types/io/index.d.ts",
       "import": "./dist/io.js"
     },
-    "./style.css": "./dist/index.css",
+    "./style.css": {
+      "types": "./dist/types/style.css.d.ts",
+      "default": "./dist/index.css"
+    },
     "./package.json": "./package.json",
     "./preferences": {
       "types": "./dist/types/sdk/preferences.d.ts",
