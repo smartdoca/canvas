@@ -20,8 +20,7 @@ export function displayColor(color: string, role?: ColorRole): string
 export function displayColor(color: string | undefined, role?: ColorRole): string | undefined
 export function displayColor(color: string | undefined, role: ColorRole = 'text') {
   if (!color || /^(?:none|transparent|currentcolor|light-dark\()/i.test(color)) return color
-  const lightness = role === 'text' ? 'clamp(75, calc(96 - l * 0.2), 96)' : 'clamp(9, calc(32 - l * 0.23), 32)'
-  return `light-dark(${color}, hsl(from ${color} h min(s, 65) ${lightness} / alpha))`
+  return `light-dark(${color}, ${mapCanvasColor(color, role)})`
 }
 
 const mappedColors = new Map<string, string>()
