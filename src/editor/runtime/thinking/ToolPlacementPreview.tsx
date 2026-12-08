@@ -2,6 +2,7 @@ import { creationPreferences } from './preferences'
 import { useEffect, useState } from 'react'
 import { MoveEvent, ZoomEvent, type App } from 'leafer-ui'
 import { getStyleParamsFromLocalStorage } from '../utils/styleLocalStorage'
+import { displayColor, lightNotePaper } from '../appearance'
 import { shapePath, type DiagramShape } from './scene'
 import { notePresets } from './noteStyles'
 import { containerPresets, containerType } from './containers'
@@ -35,7 +36,9 @@ export function ToolPlacementPreview({ app, activeKey }: { app: App; activeKey: 
   } else if (type === 'note') {
     const defaults = creationPreferences(app)?.note
     const preset = notePresets.find(p => p.id === (value || defaults?.preset || style.notePreset))
-    body = <rect x="-100" y="-100" width="200" height="200" rx={preset && 'cornerRadius' in preset ? preset.cornerRadius : 2} fill={defaults?.fill || preset?.fill || (typeof style.fill === 'string' ? style.fill : '#fff2a8')} stroke={preset && 'stroke' in preset ? preset.stroke : undefined} strokeDasharray={preset && 'dashPattern' in preset ? preset.dashPattern.join(' ') : undefined} />
+    const fill = defaults?.fill || preset?.fill || (typeof style.fill === 'string' ? style.fill : '#fff2a8')
+    const stroke = preset && 'stroke' in preset ? preset.stroke : undefined
+    body = <rect x="-100" y="-100" width="200" height="200" rx={preset && 'cornerRadius' in preset ? preset.cornerRadius : 2} style={{ fill: displayColor(fill, lightNotePaper(fill) ? 'paper' : 'surface'), stroke: displayColor(stroke, 'stroke') }} strokeDasharray={preset && 'dashPattern' in preset ? preset.dashPattern.join(' ') : undefined} />
   }
   else if (preset) {
     const { width, height, fill, radius } = containerPresets[preset]
