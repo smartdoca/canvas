@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.21 — 2026-12-09
+
+- Fix published TypeScript declarations for Node16 and NodeNext module resolution, including the editor, model, IO, preferences and stylesheet exports.
+
 ## 0.5.16 — 2026-10-28
 
 - Show table connection points while hovering outside cell editing, and keep them visible after selecting the whole table with its upper-left hand. Hide them during cell editing and clear temporary points after leaving or cancelling.
