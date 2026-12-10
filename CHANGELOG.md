@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.22 — 2026-12-11
+## 0.5.23 — 2026-12-11
 
 - Paste left-to-right Mermaid flowcharts from the upper-left menu. Import appends editable native shapes and connections, including labels, and preserves existing scene content.
 

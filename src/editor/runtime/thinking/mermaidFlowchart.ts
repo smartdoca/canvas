@@ -18,7 +18,8 @@ export async function readMermaidFlowchart(input: string) {
   const trimmed = input.trim()
   const code = trimmed.match(/^```mermaid[ \t]*\r?\n([\s\S]*?)\r?\n```$/i)?.[1] ?? trimmed
   if (!code || code.length > 50000 || !/^(?:flowchart|graph)\s+LR\b/im.test(code)) throw new Error('Expected a Mermaid flowchart LR')
-  const { default: mermaid } = await import('mermaid')
+  // Use a separate configuration from hosts rendering Markdown with the default entry.
+  const { default: mermaid } = await import('mermaid/dist/mermaid.esm.min.mjs')
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', htmlLabels: false, suppressErrorRendering: true })
   const diagram = await mermaid.mermaidAPI.getDiagramFromText(code)
   if (!/^flowchart(?:-v2)?$/.test(diagram.type)) throw new Error('Expected a Mermaid flowchart LR')
