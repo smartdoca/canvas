@@ -1,6 +1,11 @@
 import type { MessageKey } from './en'
 
 export const zh: Record<MessageKey, string> = {
+  "mermaid.import": "插入 Mermaid 流程图",
+  "mermaid.importHint": "粘贴从左到右的 Mermaid 流程图代码",
+  "mermaid.importError": "无法插入 Mermaid 流程图。",
+  "mermaid.cancel": "取消",
+  "mermaid.insert": "插入",
   'board.pattern': '背景图案',
   'board.pattern.dots': '点阵',
   'board.pattern.lines': '网格',

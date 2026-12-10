@@ -116,3 +116,7 @@ Rich row actions follow the hovered or active paragraph in a floating left gutte
 Personal view and creation defaults are controlled through `viewPreferences` / `onViewPreferencesChange` and `creationPreferences` / `onCreationPreferencesChange`. The host owns scoped browser persistence. Validate exact version-1 records with `isCanvasViewPreferences` and `isCanvasCreationPreferences` (also available through the pure `@smartdoca/canvas/preferences` entry). Existing content is untouched; see [the preference API](docs/PREFERENCES.md).
 
 Pass `colorMode="dark"` to `CanvasEditor` to switch the drawing and controls to dark display. The default is light.
+
+### Import a Mermaid flowchart
+
+Open the upper-left main menu and choose **Insert Mermaid flowchart**. Paste `flowchart LR` or `graph LR` code and confirm to append a group of editable nodes and connections. The existing scene remains in place, and the import is one undoable Canvas change.

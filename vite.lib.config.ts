@@ -8,7 +8,7 @@ export default defineConfig({
     lib: { entry: { index: 'src/index.ts', model: 'src/model/index.ts', io: 'src/io/index.ts', preferences: 'src/sdk/preferences.ts' }, formats: ['es'], fileName: (_format, entry) => `${entry}.js`, cssFileName: 'index' },
     cssCodeSplit: false,
     rollupOptions: {
-      external: (id) => /^(react|react-dom|leafer-ui|roughjs|cropperjs|yjs|@leafer-in\/)/.test(id),
+      external: (id) => /^(react|react-dom|leafer-ui|roughjs|cropperjs|mermaid|@dagrejs\/dagre|yjs|@leafer-in\/)/.test(id),
     },
   },
 })

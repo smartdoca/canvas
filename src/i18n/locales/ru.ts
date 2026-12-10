@@ -1,4 +1,9 @@
 export default {
+  "mermaid.import": "Вставить диаграмму Mermaid",
+  "mermaid.importHint": "Вставьте код Mermaid для диаграммы слева направо",
+  "mermaid.importError": "Не удалось вставить диаграмму Mermaid.",
+  "mermaid.cancel": "Отмена",
+  "mermaid.insert": "Вставить",
   "board.pattern": "Фоновый узор",
   "board.pattern.dots": "Точки",
   "board.pattern.lines": "Сетка",

@@ -1,6 +1,6 @@
 {
   "name": "@smartdoca/canvas",
-  "version": "0.5.21",
+  "version": "0.5.22",
   "description": "A focused, local-first vector canvas editor built with React and LeaferJS",
   "license": "MIT",
   "keywords": [
@@ -82,6 +82,7 @@
     "react-dom": ">=18.2.0"
   },
   "dependencies": {
+    "@dagrejs/dagre": "1.1.8",
     "@icon-park/react": "^1.4.2",
     "@leafer-in/arrow": "2.1.0",
     "@leafer-in/editor": "2.1.0",
@@ -97,6 +98,7 @@
     "@leafer/interface": "2.1.0",
     "cropperjs": "^2.1.1",
     "leafer-ui": "2.1.0",
+    "mermaid": "11.17.2",
     "slate": "0.118.1",
     "slate-dom": "0.118.1",
     "slate-history": "0.113.1",

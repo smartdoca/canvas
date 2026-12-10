@@ -1,4 +1,9 @@
 export const en = {
+  "mermaid.import": "Insert Mermaid flowchart",
+  "mermaid.importHint": "Paste left-to-right Mermaid flowchart code",
+  "mermaid.importError": "Could not insert the Mermaid flowchart.",
+  "mermaid.cancel": "Cancel",
+  "mermaid.insert": "Insert",
   'board.pattern': 'Background pattern',
   'board.pattern.dots': 'Dots',
   'board.pattern.lines': 'Grid',

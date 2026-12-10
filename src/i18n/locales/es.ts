@@ -1,4 +1,9 @@
 export default {
+  "mermaid.import": "Insertar diagrama Mermaid",
+  "mermaid.importHint": "Pega el código Mermaid de un diagrama de izquierda a derecha",
+  "mermaid.importError": "No se pudo insertar el diagrama Mermaid.",
+  "mermaid.cancel": "Cancelar",
+  "mermaid.insert": "Insertar",
   "board.pattern": "Patrón de fondo",
   "board.pattern.dots": "Puntos",
   "board.pattern.lines": "Red",

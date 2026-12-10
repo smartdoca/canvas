@@ -1,4 +1,9 @@
 export default {
+  "mermaid.import": "插入 Mermaid 流程圖",
+  "mermaid.importHint": "貼上由左至右的 Mermaid 流程圖程式碼",
+  "mermaid.importError": "無法插入 Mermaid 流程圖。",
+  "mermaid.cancel": "取消",
+  "mermaid.insert": "插入",
   "board.pattern": "背景圖案",
   "board.pattern.dots": "點陣",
   "board.pattern.lines": "網格",

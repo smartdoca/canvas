@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.22 — 2026-12-11
+
+- Paste left-to-right Mermaid flowcharts from the upper-left menu. Import appends editable native shapes and connections, including labels, and preserves existing scene content.
+
 ## 0.5.21 — 2026-12-09
 
 - Fix published TypeScript declarations for Node16 and NodeNext module resolution, including the editor, model, IO, preferences and stylesheet exports.
