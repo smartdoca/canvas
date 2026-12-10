@@ -32,7 +32,7 @@ import { alignTextContent, enhanceRichText, readRich, plainText } from './thinki
 import { resourceRuntime, setResourceRuntime, setSlateTranslator, setRichExtensions } from './thinking/slateRuntime'
 import '@leafer-in/export'
 import { EditorEvent, EditorGroupEvent, InnerEditorEvent, EditorMoveEvent, EditorRotateEvent, EditorScaleEvent, type EditSelect } from '@leafer-in/editor'
-import { Check, Copy, Delete, Download, EditTwo, FolderOpen, FullSelection, OffScreenOne, Save } from '@icon-park/react'
+import { Check, CodeBrackets, Copy, Delete, Download, EditTwo, FolderOpen, FullSelection, OffScreenOne, Save } from '@icon-park/react'
 import { CanvasIOError, parseCanvasFile, createCanvasImportValue, exportCanvasFile, type CanvasInsertOptions, type CanvasInsertResult, type CanvasExportOptions, type CanvasExportResult } from '../../io'
 import { cancellable, checkAbort, progress } from '../../io/common'
 import { rectPlugin } from './plugins/rect'
@@ -71,6 +71,9 @@ import { createElementId, toPersistedCanvasScene, visibleRemoteSelections, type 
 import { CANVAS_STORAGE_KEY, createDocument, downloadText, parseDocument } from '../core/document'
 import { IconButton } from '../ui/Controls'
 import { Popover } from '../ui/Popover'
+import { makeMermaidCanvasGroup } from './thinking/mermaidCanvas'
+import { MermaidImportDialog } from './components/MermaidImportDialog'
+import type { readMermaidFlowchart } from './thinking/mermaidFlowchart'
 import ImageEditorModal, { type ImageEditResult } from './components/ImageEditorModal'
 import SpecialShapeEditorModal from './components/SpecialShapeEditorModal'
 import { RemoteSelections } from './components/RemoteSelections'
@@ -297,6 +300,7 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
   const [styleOpen, setStyleOpen] = useState(false)
   const styleSelectionItems = useRef<IUI[]>([])
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [mermaidImportOpen, setMermaidImportOpen] = useState(false)
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
   const isReadOnly = props.mode === 'readonly'
   const activateTool = useCallback((key: string) => {
@@ -711,6 +715,28 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
     setGalleryOpen(false); setStarterOpen(false); setTemplatePreview(null)
     completeThinking(kind(group) === 'mindmap' ? [mindNodes(group).find(node => node.data?.root)!] : [group], group)
   }, [completeThinking, flushContent])
+
+  const insertMermaid = (chart: Awaited<ReturnType<typeof readMermaidFlowchart>>) => {
+    const current = appRef.current
+    const host = hostRef.current
+    if (!current || !host || propsRef.current.mode === 'readonly') throw new Error(tRef.current('mermaid.importError'))
+    current.editor.closeInnerEditor()
+    flushContent()
+    const center = current.tree.getInnerPoint({ x: host.clientWidth / 2, y: host.clientHeight / 2 })
+    let x = center.x - chart.width / 2
+    const y = center.y - chart.height / 2
+    const occupied = current.tree.children.filter(item => !item.skipJSON && item.visible !== false)
+      .map(item => item.getBounds('box', current.tree))
+    if (occupied.some(box => x < box.x + box.width + 28 && x + chart.width + 28 > box.x && y < box.y + box.height + 28 && y + chart.height + 28 > box.y)) {
+      x = Math.max(x, ...occupied.map(box => box.x + box.width + 56))
+    }
+    const group = makeMermaidCanvasGroup(chart, x, y)
+    current.tree.add(group)
+    activateTool('init')
+    current.editor.select(group)
+    flushContent()
+    window.requestAnimationFrame(() => editorHandleRef.current?.revealElements([group.id!], { padding: 120, maxZoom: 1 }))
+  }
 
   const changeMind = useCallback((action: 'child' | 'sibling' | 'parent' | 'collapse') => {
     const current = appRef.current
@@ -2227,6 +2253,7 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
         <Popover label={t('menu.main')} icon={<BoardIcon name="menu" />} className="view-popover" fitViewport>
           <div className="menu-heading">{props.title ?? t('board.title')}</div>
           <button type="button" className="menu-item" role="menuitem" onClick={save}><Save />{t('header.save')}<kbd>⌘ S</kbd></button>
+          {!isReadOnly && <button type="button" className="menu-item" role="menuitem" onClick={() => setMermaidImportOpen(true)}><CodeBrackets />{t('mermaid.import')}</button>}
           {!isReadOnly && <button type="button" className="menu-item" role="menuitem" disabled={!props.onImportRequest} onClick={props.onImportRequest}><FolderOpen />{t('header.import')}<kbd>⌘ O</kbd></button>}
           {!managed() && <button type="button" className="menu-item" role="menuitem" onClick={() => downloadText('canvas.canvas', JSON.stringify(getValue()), 'application/json')}><Download />{t('header.exportJson')}</button>}
           <div className="menu-separator" />
@@ -2350,6 +2377,7 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
         ] as [MessageKey, string][]).map(([key, shortcut]) => <div key={key}><span>{t(key).replace(/ \(.*\)/, '')}</span><kbd>{shortcut}</kbd></div>)}</div>
       </section>
     </div>}
+    {mermaidImportOpen && !isReadOnly && <MermaidImportDialog insert={insertMermaid} close={() => setMermaidImportOpen(false)} />}
     {imageEditorTarget && <ImageEditorModal sourceUrl={nativeImageSource(imageEditorTarget)} onCancel={() => setImageEditorTarget(null)} onConfirm={applyImageEdit} />}
     {shapeEditorTarget && <SpecialShapeEditorModal title={shapeEditorTarget.name === 'path' ? t('shapeEditor.pencilTitle') : t('shapeEditor.title')} path={getEditablePath(shapeEditorTarget)} onCancel={() => setShapeEditorTarget(null)} onConfirm={applyPathEdit} />}
   </div>

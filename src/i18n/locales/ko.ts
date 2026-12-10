@@ -1,4 +1,9 @@
 export default {
+  "mermaid.import": "Mermaid 순서도 삽입",
+  "mermaid.importHint": "왼쪽에서 오른쪽으로 흐르는 Mermaid 코드를 붙여넣으세요",
+  "mermaid.importError": "Mermaid 순서도를 삽입할 수 없습니다.",
+  "mermaid.cancel": "취소",
+  "mermaid.insert": "삽입",
   "board.pattern": "배경 패턴",
   "board.pattern.dots": "점들",
   "board.pattern.lines": "그리드",

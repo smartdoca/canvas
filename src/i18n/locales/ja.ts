@@ -1,4 +1,9 @@
 export default {
+  "mermaid.import": "Mermaid フローチャートを挿入",
+  "mermaid.importHint": "左から右に進む Mermaid コードを貼り付け",
+  "mermaid.importError": "Mermaid 図を挿入できませんでした。",
+  "mermaid.cancel": "キャンセル",
+  "mermaid.insert": "挿入",
   "board.pattern": "背景パターン",
   "board.pattern.dots": "点",
   "board.pattern.lines": "グリッド",
