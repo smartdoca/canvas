@@ -2252,8 +2252,8 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
         <div className="board-view-controls">
         <Popover label={t('menu.main')} icon={<BoardIcon name="menu" />} className="view-popover" fitViewport>
           <div className="menu-heading">{props.title ?? t('board.title')}</div>
-          <button type="button" className="menu-item" role="menuitem" onClick={save}><Save />{t('header.save')}<kbd>⌘ S</kbd></button>
           {!isReadOnly && <button type="button" className="menu-item" role="menuitem" onClick={() => setMermaidImportOpen(true)}><CodeBrackets />{t('mermaid.import')}</button>}
+          <button type="button" className="menu-item" role="menuitem" onClick={save}><Save />{t('header.save')}<kbd>⌘ S</kbd></button>
           {!isReadOnly && <button type="button" className="menu-item" role="menuitem" disabled={!props.onImportRequest} onClick={props.onImportRequest}><FolderOpen />{t('header.import')}<kbd>⌘ O</kbd></button>}
           {!managed() && <button type="button" className="menu-item" role="menuitem" onClick={() => downloadText('canvas.canvas', JSON.stringify(getValue()), 'application/json')}><Download />{t('header.exportJson')}</button>}
           <div className="menu-separator" />
@@ -2270,6 +2270,10 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
           <div className="menu-separator" />
           <button type="button" className="menu-item" role="menuitem" onClick={() => { setShortcutsOpen(true); setOutlineOpen(false) }}><BoardIcon name="help" size={16} />{t('menu.help')}<kbd>?</kbd></button>
         </Popover>
+        {!isReadOnly && <button type="button" className="icon-button board-mermaid-import" aria-label={t('mermaid.import')}
+          title={t('mermaid.import')} aria-haspopup="dialog" disabled={!app} onClick={() => setMermaidImportOpen(true)}>
+          <CodeBrackets size={17} aria-hidden="true" />Mermaid
+        </button>}
         </div>
         {app && <RemoteSelections app={app} model={props.model} sessions={visibleRemoteSelections(props.remoteSelections || [], props.sessionId || '', isReadOnly)} />}
         {app && props.model && <AnchorDecorations app={app} model={props.model} anchors={props.anchors || []} activeId={props.activeAnchorId} onClick={props.onAnchorClick} />}

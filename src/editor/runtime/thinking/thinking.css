@@ -470,6 +470,11 @@
 [data-aidcanvas].thinking-canvas .app-header { right: calc(76px + var(--board-right)); }
 [data-aidcanvas].thinking-canvas .board-view-controls { position: absolute; z-index: 120; top: 20px; left: var(--board-left); right: auto; padding: 5px; border: 1px solid light-dark(#dee0e3, var(--aidcanvas-dark-line, #3b4048)); border-radius: 8px; background: var(--aidcanvas-surface); box-shadow: 0 4px 18px #1f232914; }
 [data-aidcanvas].thinking-canvas .board-view-controls > .canvas-popover > .icon-button { width: 32px; height: 32px; }
+[data-aidcanvas].thinking-canvas .board-view-controls { display: flex; align-items: center; gap: 5px; }
+[data-aidcanvas].thinking-canvas .board-view-controls > .board-mermaid-import { display: inline-flex; width: auto; height: 32px; gap: 5px; padding: 0 8px;
+  font-size: 13px; font-weight: 600; color: light-dark(#245baf, var(--aidcanvas-dark-blue, #9db3ff));
+  background: light-dark(#edf3ff, var(--aidcanvas-dark-blue-bg, #263653)); white-space: nowrap; }
+[data-aidcanvas].thinking-canvas .board-view-controls > .board-mermaid-import:hover:not(:disabled) { background: light-dark(#dbe9ff, #30446a); }
 [data-aidcanvas].thinking-canvas .board-view-controls .canvas-popover-content { max-height: calc(100dvh - 96px); overflow-y: auto; }
 [data-aidcanvas].thinking-canvas .board-pattern-options { display: flex; gap: 8px; padding: 4px 10px 10px; }
 [data-aidcanvas].thinking-canvas .board-pattern-options button { display: flex; flex: 1; align-items: center; gap: 8px; padding: 7px; border: 1px solid light-dark(#dee0e3, var(--aidcanvas-dark-line, #3b4048)); border-radius: 6px; background: light-dark(#fff, var(--aidcanvas-dark-surface, #1b1d20)); color: light-dark(#4e5969, var(--aidcanvas-dark-secondary, #c2c7d1)); cursor: pointer; }
