@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.24 — 2026-12-12
+
+- Show a labeled Mermaid import button next to the upper-left Canvas menu. The menu includes the same action near its top.
+
 ## 0.5.23 — 2026-12-11
 
 - Paste left-to-right Mermaid flowcharts from the upper-left menu. Import appends editable native shapes and connections, including labels, and preserves existing scene content.
