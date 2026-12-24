@@ -48,6 +48,7 @@ export function BoardIcon({ name, size = 20 }: { name: string; size?: number }) 
     search: <><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></>,
     outline: <><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01" /></>,
     layers: <><rect x="3" y="3" width="13" height="13" rx="1" /><rect x="8" y="8" width="13" height="13" rx="1" /></>,
+    center: <><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></>,
     hand: <path d="M8 12V5c0-3 4-3 4 0v6-8c0-2 4-2 4 0v9-6c0-3 4-3 4 0v9c0 5-3 7-7 7-4 0-5-3-8-6-2-3 1-5 3-2l1 1" />,
     undo: <><path d="m8 3-5 5 5 5M3 8h10c9 0 9 12 0 12" /></>,
     redo: <><path d="m16 3 5 5-5 5M21 8H11c-9 0-9 12 0 12" /></>,

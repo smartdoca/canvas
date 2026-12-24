@@ -323,6 +323,12 @@
 [data-aidcanvas].thinking-canvas .graph-handle { position: absolute; width: 22px; height: 22px; padding: 0; border: 0; transform: translate(-50%, -50%); background: transparent; pointer-events: auto; cursor: crosshair; touch-action: none; }
 [data-aidcanvas].thinking-canvas .graph-handle::after { content: ''; position: absolute; inset: 7px; border: 1.5px solid light-dark(#3370ff, var(--aidcanvas-dark-blue-line, #556f9c)); border-radius: 50%; background: light-dark(#fff, var(--aidcanvas-dark-surface, #1b1d20)); box-shadow: 0 0 0 2px #fff; }
 [data-aidcanvas].thinking-canvas .graph-handle:hover::after { inset: 5px; background: #3370ff; }
+/* Keep the outside half of each table rail available for selecting the axis.
+   Only trim the transparent hit area, never the visible port or hover ring. */
+[data-aidcanvas].thinking-canvas .graph-port:is([data-table-port=top],[data-table-port=left]) { pointer-events: none; }
+[data-aidcanvas].thinking-canvas .graph-port[data-table-port=top]::before,
+[data-aidcanvas].thinking-canvas .graph-port[data-table-port=left]::before { content: ''; position: absolute; inset: 7px 0 0; pointer-events: auto; }
+[data-aidcanvas].thinking-canvas .graph-port[data-table-port=left]::before { inset: 0 0 0 7px; }
 [data-aidcanvas].thinking-canvas .graph-endpoint::after { inset: 6px; }
 [data-aidcanvas].thinking-canvas .graph-endpoint.is-bend::after { border-radius: 2px; transform: rotate(45deg); }
 [data-aidcanvas].thinking-canvas .graph-vertex::after { inset: 7px; background: #3370ff; border-color: light-dark(#fff, var(--aidcanvas-dark-subtle, #30343b)); box-shadow: 0 0 0 1px #3370ff; }
@@ -343,9 +349,6 @@
 [data-aidcanvas].thinking-canvas .table-axis-rail { position: absolute; border: 0; background: light-dark(#f0f1f3, var(--aidcanvas-dark-raised, #22252a)); padding: 0; pointer-events: auto; }
 [data-aidcanvas].thinking-canvas .table-axis-rail.is-column { top: -10px; height: 10px; }
 [data-aidcanvas].thinking-canvas .table-axis-rail.is-row { left: -10px; width: 10px; }
-/* Reserve space for connection targets in object mode, without hover jumps. */
-[data-aidcanvas].thinking-canvas .table-axis-layer:not(.is-editing) .table-axis-rail.is-column { top: -24px; }
-[data-aidcanvas].thinking-canvas .table-axis-layer:not(.is-editing) .table-axis-rail.is-row { left: -24px; }
 [data-aidcanvas].thinking-canvas .table-axis-rail:hover, [data-aidcanvas].thinking-canvas .table-axis-rail.is-active { background: light-dark(#c8d9ff, var(--aidcanvas-dark-blue-bg, #263653)); }
 [data-aidcanvas].thinking-canvas .table-move-handle { position: absolute; left: -28px; top: -28px; width: 23px; height: 23px; display: grid; place-items: center; border: 1px solid light-dark(#dee0e3, var(--aidcanvas-dark-line, #3b4048)); border-radius: 4px; background: light-dark(#fff, var(--aidcanvas-dark-surface, #1b1d20)); color: light-dark(#646a73, var(--aidcanvas-dark-secondary, #c2c7d1)); cursor: grab; pointer-events: auto; touch-action: none; }
 [data-aidcanvas].thinking-canvas .table-boundary { position: absolute; pointer-events: auto; touch-action: none; }
@@ -380,8 +383,6 @@
 [data-aidcanvas].thinking-canvas .table-insert-dot > svg { display: none; }
 [data-aidcanvas].thinking-canvas .table-insert-dot.is-column { top: -22px; transform: translateX(-50%); }
 [data-aidcanvas].thinking-canvas .table-insert-dot.is-row { left: -22px; transform: translateY(-50%); }
-[data-aidcanvas].thinking-canvas .table-axis-layer:not(.is-editing) .table-insert-dot.is-column { top: -36px; }
-[data-aidcanvas].thinking-canvas .table-axis-layer:not(.is-editing) .table-insert-dot.is-row { left: -36px; }
 [data-aidcanvas].thinking-canvas .table-insert-dot:hover, [data-aidcanvas].thinking-canvas .table-insert-dot:focus-visible { color: #fff; background: #3370ff; outline: none; }
 [data-aidcanvas].thinking-canvas .table-insert-dot.is-column:is(:hover, :focus-visible) { transform: translateX(-50%) scale(1.8); }
 [data-aidcanvas].thinking-canvas .table-insert-dot.is-row:is(:hover, :focus-visible) { transform: translateY(-50%) scale(1.8); }

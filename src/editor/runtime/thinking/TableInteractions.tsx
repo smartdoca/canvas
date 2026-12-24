@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useMemo, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo, type PointerEvent as ReactPointerEvent } from 'react'
 import { ownsCanvasCommands } from '../utils/keyboardOwnership'
 import { MoveEvent, PropertyEvent, ZoomEvent, type App, type Group, type IUI } from 'leafer-ui'
 import { EditorEvent, InnerEditorEvent } from '@leafer-in/editor'
@@ -11,6 +11,7 @@ import { TextAlignmentControl } from './TextAlignmentControl'
 import { allItems, ancestor, kind, labelOf } from './scene'
 import { TABLE_CLIPBOARD, formatTableCells, copyTableFragment, pasteTableFragment, tableFragmentFromHtml, fitTableContent, cellAt, cellsInRange, clearTableCells, deleteTableAxis, insertTableAxis, mergeTableCells, pasteTableText, rangeBounds, splitTableCells, tableCells, tableSizes, visibleCell, type CellPoint, type CellRange } from './table'
 
+type TableMenu = { tableId: string } & ({ axis: 'row' | 'column'; index: number } | { x: number; y: number })
 type Resize = { axis: 'row' | 'column' | 'move'; index: number; start: { x: number; y: number }; delta: number; dx: number; dy: number }
 const pointOf = (cell: IUI): CellPoint => ({ row: Number(cell.data?.row), column: Number(cell.data?.column) })
 function selectedRange(table: Group | undefined, selection: IUI[], preferred?: CellRange): CellRange | undefined {
@@ -26,13 +27,14 @@ function selectedRange(table: Group | undefined, selection: IUI[], preferred?: C
 }
 /** slatetsx-style cell/axis selection, with Slate rich text mounted in the active cell. */
 export function TableInteractions({ app, activeKey, selection, onComplete }: { app: App; activeKey: string; selection: IUI[]; onComplete: (items: IUI[]) => void }) {
-  const t = useCanvasI18n(), root = useRef<HTMLDivElement>(null), toolbar = useRef<HTMLDivElement>(null), [, redraw] = useState(0)
-  const [toolbarSize, setToolbarSize] = useState({ width: 680, height: 44 })
+  const t = useCanvasI18n(), root = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null), [, redraw] = useState(0)
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 })
+  const [panelSize, setPanelSize] = useState({ width: 680, height: 44 })
   const table = ancestor(selection[0], 'table') as Group | undefined
   const [rangeState, setRangeState] = useState<{ id: string; range: CellRange }>(), rangeRef = useRef<CellRange>(), tableRef = useRef(table)
   const [resize, setResize] = useState<Resize>(), resizeRef = useRef<Resize>(), dragging = useRef<{ owner: Group; anchor: CellPoint; pointerId: number }>(), moved = useRef(false)
   const [editing, setEditing] = useState(false)
-  const [menu, setMenu] = useState<{ tableId: string; x: number; y: number }>(), [batchCount, setBatchCount] = useState(1), [insertHover, setInsertHover] = useState<{ axis: 'row' | 'column'; at: number }>()
+  const [menu, setMenu] = useState<TableMenu>(), [batchCount, setBatchCount] = useState(1), [insertHover, setInsertHover] = useState<{ axis: 'row' | 'column'; at: number }>()
   const pagePoint = useCallback((event: { clientX: number; clientY: number }) => app.tree.getInnerPoint(app.tree.getWorldPointByClient(event)), [app])
   const stagePoint = (point: { x: number; y: number }) => { const p = app.tree.getClientPointByWorld(app.tree.getWorldPoint(point)), b = (app.view as HTMLElement).closest('.canvas-stage')!.getBoundingClientRect(); return { x: p.x - b.left, y: p.y - b.top } }
   const range = useMemo(() => selectedRange(table, selection, rangeState?.id === table?.id ? rangeState?.range : undefined), [rangeState, selection, table])
@@ -175,12 +177,22 @@ export function TableInteractions({ app, activeKey, selection, onComplete }: { a
     for (const name of ['copy', 'cut', 'paste']) document.addEventListener(name, clipboard as EventListener, true)
     return () => { document.removeEventListener('dblclick', double, true); document.removeEventListener('contextmenu', context, true); document.removeEventListener('pointercancel', cancel, true); window.removeEventListener('blur', cancel); app.off_(ids); document.removeEventListener('pointerdown', down, true); document.removeEventListener('pointermove', move, true); document.removeEventListener('pointerup', up, true); window.removeEventListener('keydown', key, true); for (const name of ['copy', 'cut', 'paste']) document.removeEventListener(name, clipboard as EventListener, true) }
   }, [activeKey, app, editCell, onComplete, pagePoint, select])
-  useEffect(() => {
-    const element = toolbar.current
-    if (!element) return
-    const observer = new ResizeObserver(() => { const width = element.offsetWidth, height = element.offsetHeight; setToolbarSize(old => old.width === width && old.height === height ? old : { width, height }) })
-    observer.observe(element); return () => observer.disconnect()
-  }, [table, editing, range])
+  const activeMenu = menu && menu.tableId === table?.id && range ? menu : undefined
+  useLayoutEffect(() => {
+    const element = panel.current, stage = root.current
+    if (!element || !stage) return
+    const measure = () => {
+      const width = element.offsetWidth, height = element.offsetHeight
+      const stageWidth = stage.clientWidth, stageHeight = stage.clientHeight
+      setStageSize(old => old.width === stageWidth && old.height === stageHeight ? old : { width: stageWidth, height: stageHeight })
+      setPanelSize(old => old.width === width && old.height === height ? old : { width, height })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [activeMenu, activeKey, table, editing, range])
   if (!table || activeKey !== 'init' || !table.leafer) return <div ref={root} className="table-interaction-overlay" />
   const sizes = tableSizes(table), origin = stagePoint(table.getPagePoint(table.getWorldPoint({ x: 0, y: 0 }))), scale = stagePoint(table.getPagePoint(table.getWorldPoint({ x: 1, y: 1 }))), sx = scale.x - origin.x, sy = scale.y - origin.y
   const width = sizes.widths.reduce((a, b) => a + b, 0) * sx, height = sizes.heights.reduce((a, b) => a + b, 0) * sy
@@ -192,13 +204,35 @@ export function TableInteractions({ app, activeKey, selection, onComplete }: { a
     event.preventDefault(); event.stopPropagation()
     app.editor.closeInnerEditor()
     select(table, axis === 'row' ? { anchor: { row: index, column: 0 }, focus: { row: index, column: sizes.widths.length - 1 } } : { anchor: { row: 0, column: index }, focus: { row: sizes.heights.length - 1, column: index } })
-    const stage = (app.view as HTMLElement).closest('.canvas-stage')!.getBoundingClientRect()
-    setBatchCount(1); setMenu({ tableId: table.id!, x: event.clientX - stage.left + 8, y: event.clientY - stage.top + 10 })
+    setBatchCount(1); setMenu({ tableId: table.id!, axis, index })
   }
-  return <div ref={root} className={`table-interaction-overlay${range && !editing ? ' has-cell-selection' : ''}`}>
+  // The stage may be much smaller than the browser. Clamp against the
+  // overlay's containing block, including when its host resizes.
+  const margin = activeMenu && 'axis' in activeMenu ? 0 : 8
+  const panelPosition = (x: number, y: number) => ({
+    maxWidth: 'calc(100% - 16px)', maxHeight: 'calc(100% - 16px)',
+    left: `clamp(${margin}px, ${x}px, 100% - ${panelSize.width + margin}px)`,
+    top: `clamp(${margin}px, ${y}px, 100% - ${panelSize.height + margin}px)`,
+  })
+  // Keep the menu attached to the rail as the viewport moves. If neither
+  // side fits, keep the rail exposed and let the stage clamp the panel.
+  const menuPosition = (menu: TableMenu) => {
+    if ('x' in menu) return panelPosition(menu.x, menu.y)
+    const left = origin.x - 10 - panelSize.width, above = origin.y - 10 - panelSize.height
+    const right = origin.x + width, below = origin.y + height
+    const side = left >= margin ? left : right + panelSize.width + margin <= stageSize.width ? right : undefined
+    const vertical = above >= margin ? above : below + panelSize.height + margin <= stageSize.height ? below : undefined
+    if (menu.axis === 'column') {
+      const x = origin.x + sum(sizes.widths, menu.index) * sx
+      return panelPosition(vertical === undefined ? side ?? x : x, vertical ?? origin.y)
+    }
+    const y = origin.y + sum(sizes.heights, menu.index) * sy
+    return panelPosition(side ?? origin.x, side === undefined ? vertical ?? y : y)
+  }
+  return <div ref={root} style={{ zIndex: activeMenu ? 121 : undefined }} className={`table-interaction-overlay${range && !editing ? ' has-cell-selection' : ''}`}>
     <div className={`table-axis-layer${editing ? ' is-editing' : ''}`} style={{ left: origin.x, top: origin.y, width, height }}>
-      {sizes.widths.map((w, index) => <button type="button" className={`table-axis-rail is-column${b && !editing && index >= b.minColumn && index <= b.maxColumn ? ' is-active' : ''}`} key={`c${index}`} aria-label={t('table.selectColumn', { index: index + 1 })} style={{ left: sum(sizes.widths, index) * sx, width: w * sx }} onPointerDown={event => { axisMenu(event, 'column', index) }}><span /></button>)}
-      {sizes.heights.map((h, index) => <button type="button" className={`table-axis-rail is-row${b && !editing && index >= b.minRow && index <= b.maxRow ? ' is-active' : ''}`} key={`r${index}`} aria-label={t('table.selectRow', { index: index + 1 })} style={{ top: sum(sizes.heights, index) * sy, height: h * sy }} onPointerDown={event => { axisMenu(event, 'row', index) }}><span /></button>)}
+      {sizes.widths.map((w, index) => <button type="button" className={`table-axis-rail is-column${b && !editing && b.minRow === 0 && b.maxRow === sizes.heights.length - 1 && index >= b.minColumn && index <= b.maxColumn ? ' is-active' : ''}`} key={`c${index}`} aria-label={t('table.selectColumn', { index: index + 1 })} style={{ left: sum(sizes.widths, index) * sx, width: w * sx }} onPointerDown={event => { axisMenu(event, 'column', index) }}><span /></button>)}
+      {sizes.heights.map((h, index) => <button type="button" className={`table-axis-rail is-row${b && !editing && b.minColumn === 0 && b.maxColumn === sizes.widths.length - 1 && index >= b.minRow && index <= b.maxRow ? ' is-active' : ''}`} key={`r${index}`} aria-label={t('table.selectRow', { index: index + 1 })} style={{ top: sum(sizes.heights, index) * sy, height: h * sy }} onPointerDown={event => { axisMenu(event, 'row', index) }}><span /></button>)}
       {([0, ...sizes.widths.map((_, index) => sum(sizes.widths, index + 1))]).map((left, index) => <button type="button" key={`insert-column-${index}`} className="table-insert-dot is-column" aria-label={t('table.insertColumnAt', { index: index + 1 })} title={t('table.insertColumnAt', { index: index + 1 })} style={{ left: left * sx }} onPointerEnter={() => setInsertHover({ axis: 'column', at: index })} onPointerLeave={() => setInsertHover(undefined)} onFocus={() => setInsertHover({ axis: 'column', at: index })} onBlur={() => setInsertHover(undefined)} onPointerDown={event => { event.preventDefault(); event.stopPropagation() }} onClick={() => run(() => insertTableAxis(table, 'column', index))}><BoardIcon name="plus" size={12} /></button>)}
       {([0, ...sizes.heights.map((_, index) => sum(sizes.heights, index + 1))]).map((top, index) => <button type="button" key={`insert-row-${index}`} className="table-insert-dot is-row" aria-label={t('table.insertRowAt', { index: index + 1 })} title={t('table.insertRowAt', { index: index + 1 })} style={{ top: top * sy }} onPointerEnter={() => setInsertHover({ axis: 'row', at: index })} onPointerLeave={() => setInsertHover(undefined)} onFocus={() => setInsertHover({ axis: 'row', at: index })} onBlur={() => setInsertHover(undefined)} onPointerDown={event => { event.preventDefault(); event.stopPropagation() }} onClick={() => run(() => insertTableAxis(table, 'row', index))}><BoardIcon name="plus" size={12} /></button>)}
       {insertHover && <div className={`table-insert-guide is-${insertHover.axis}`} style={insertHover.axis === 'column' ? { left: sum(sizes.widths, insertHover.at) * sx } : { top: sum(sizes.heights, insertHover.at) * sy }} />}
@@ -207,7 +241,7 @@ export function TableInteractions({ app, activeKey, selection, onComplete }: { a
       {b && !editing && <div className="table-cell-selection" style={{ left: sum(sizes.widths, b.minColumn) * sx, top: sum(sizes.heights, b.minRow) * sy, width: sum(sizes.widths.slice(b.minColumn), b.maxColumn - b.minColumn + 1) * sx, height: sum(sizes.heights.slice(b.minRow), b.maxRow - b.minRow + 1) * sy }} />}
       {resize && <div className={`table-resize-guide is-${resize.axis}`} style={resize.axis === 'column' ? { left: (sum(sizes.widths, resize.index + 1) + resize.delta) * sx } : resize.axis === 'row' ? { top: (sum(sizes.heights, resize.index + 1) + resize.delta) * sy } : { left: resize.dx * sx, top: resize.dy * sy, width, height }} />}
     </div>
-    {menu && menu.tableId === table.id && b && <div className="table-axis-menu" role="menu" aria-label={t('table.cellActions')} style={{ left: Math.max(84, Math.min(((app.view as HTMLElement).closest('.canvas-stage')?.clientWidth || 1000) - 224, menu.x)), top: Math.max(80, Math.min(((app.view as HTMLElement).closest('.canvas-stage')?.clientHeight || 700) - 390, menu.y)) }}>
+    {activeMenu && b && <div ref={panel} className="table-axis-menu" role="menu" aria-label={t('table.cellActions')} style={{ ...menuPosition(activeMenu), overscrollBehavior: 'contain' }}>
       <header><strong>{t('table.cellActions')}</strong><label>{t('table.count')}<input aria-label={t('table.count')} type="number" min={1} max={20} value={batchCount} onChange={event => setBatchCount(Math.max(1, Math.min(20, Number(event.target.value) || 1)))} /></label></header>
       {(['row', 'column'] as const).map(axis => ([false, true] as const).map(after => <button type="button" role="menuitem" className="menu-item" key={`${axis}-${after}`} onClick={() => run(() => { const at = axis === 'row' ? after ? b.maxRow + 1 : b.minRow : after ? b.maxColumn + 1 : b.minColumn; for (let index = 0; index < batchCount; index++) insertTableAxis(table, axis, at + index) })}>{t(axis === 'row' ? after ? 'table.insertBelow' : 'table.insertAbove' : after ? 'table.insertAfter' : 'table.insertBefore')}<span>{batchCount}</span></button>)) }
       <div className="menu-separator" />
@@ -216,7 +250,7 @@ export function TableInteractions({ app, activeKey, selection, onComplete }: { a
       <button type="button" role="menuitem" className="menu-item is-danger" onClick={() => run(() => { for (let row = b.maxRow; row >= b.minRow; row--) deleteTableAxis(table, 'row', row) })}>{t('table.deleteRow')}</button>
       <button type="button" role="menuitem" className="menu-item is-danger" onClick={() => run(() => { for (let column = b.maxColumn; column >= b.minColumn; column--) deleteTableAxis(table, 'column', column) })}>{t('table.deleteColumn')}</button>
     </div>}
-    {b && !editing && <div ref={toolbar} className="table-cell-toolbar" role="toolbar" aria-label={t('table.cellActions')} style={{ left: Math.max(88, Math.min(((app.view as HTMLElement).closest('.canvas-stage')?.clientWidth || 1000) - toolbarSize.width - 8, origin.x + sum(sizes.widths, b.minColumn) * sx)), top: origin.y > toolbarSize.height + 38 ? origin.y - toolbarSize.height - 38 : origin.y + height + 34 }} onPointerDown={event => { if (!(event.target as HTMLElement).closest('input,select')) event.preventDefault() }}>
+    {b && !editing && !activeMenu && <div ref={panel} className="table-cell-toolbar" role="toolbar" aria-label={t('table.cellActions')} style={panelPosition(Math.max(88, origin.x + sum(sizes.widths, b.minColumn) * sx), origin.y >= panelSize.height + 36 ? origin.y - panelSize.height - 28 : origin.y + height + 6)} onPointerDown={event => { if (!(event.target as HTMLElement).closest('input,select')) event.preventDefault() }}>
       <TextAlignmentControl
         horizontal={(() => { const values = new Set(cellsInRange(table, range!).filter(cell => !cell.data?.coveredBy).flatMap(cell => { const text = labelOf(cell); return text ? readRich(text).map(p => horizontalAlign(p.align || text.textAlign)) : [] })); return values.size === 1 ? [...values][0] : undefined })()}
         vertical={(() => { const values = new Set(cellsInRange(table, range!).filter(cell => !cell.data?.coveredBy).map(cell => labelOf(cell)?.verticalAlign || 'top')); return values.size === 1 ? [...values][0] : undefined })()}

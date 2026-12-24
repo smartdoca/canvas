@@ -131,6 +131,7 @@ export const zh: Record<MessageKey, string> = {
   'menu.help': '帮助',
   'menu.shortcuts': '键盘快捷键',
   'menu.close': '关闭',
+  'zoom.center': '定位到内容中心',
   'zoom.fit': '适合画布',
   'zoom.selection': '适合选区',
   'zoom.menu': '缩放选项',

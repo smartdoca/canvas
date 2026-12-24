@@ -129,6 +129,7 @@ export const en = {
   'menu.help': 'Help',
   'menu.shortcuts': 'Keyboard shortcuts',
   'menu.close': 'Close',
+  'zoom.center': 'Center on content',
   'zoom.fit': 'Zoom to fit',
   'zoom.selection': 'Zoom to selection',
   'zoom.menu': 'Zoom options',
