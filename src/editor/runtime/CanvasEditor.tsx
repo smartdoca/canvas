@@ -5,6 +5,8 @@ import {
   Frame,
   Group,
   Image as LeaferImage,
+  LeafHelper,
+  MatrixHelper,
   MoveEvent,
   Path,
   PointerEvent as LeaferPointerEvent,
@@ -1011,12 +1013,27 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
     if (next) restoreSnapshot(next)
   }, [restoreSnapshot])
 
-  const duplicate = useCallback(() => {
-    const current = appRef.current
-    if (!current?.editor.list.length) return
+  // Both paste and duplicate insert at the scene root. Resolve the parent
+  // transform at copy time, without including viewport pan or zoom.
+  const selectionForInsertion = useCallback((current: App) => {
     const sources = [...new Set(current.editor.list.map(item => mindMap(item) || item))]
     sources.filter(item => isConnector(item) && item.data?.labelId).forEach(item => { const label = findItem(current.tree, String(item.data?.labelId || '')); if (label && !sources.includes(label)) sources.push(label) })
-    const cloned = cloneForInsertion({ children: sources.map(nativeElementJSON) }).children as Record<string, unknown>[]
+    return sources.map(item => {
+      const node = nativeElementJSON(item)
+      if (item.parent === current.tree) return node
+      const layout = MatrixHelper.getLayout(item.getTransform(current.tree),
+        item.origin && LeafHelper.getInnerOrigin(item, item.origin),
+        item.around && LeafHelper.getInnerOrigin(item, item.around))
+      layout.x -= item.offsetX || 0
+      layout.y -= item.offsetY || 0
+      return { ...node, ...layout }
+    })
+  }, [nativeElementJSON])
+
+  const duplicate = useCallback(() => {
+    const current = appRef.current
+    if (!current?.editor.list.length || propsRef.current.mode === 'readonly') return
+    const cloned = cloneForInsertion({ children: selectionForInsertion(current) }).children as Record<string, unknown>[]
     const copies = cloned.map((data) => {
       data.x = Number(data.x || 0) + 16
       data.y = Number(data.y || 0) + 16
@@ -1026,14 +1043,13 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
     normalizeSelectableItems(copies)
     current.editor.select(copies.map(item => kind(item) === 'mindmap' ? mindNodes(item as Group).find(node => node.data?.root)! : item))
     commit()
-  }, [commit, nativeElementJSON])
+  }, [commit, selectionForInsertion])
 
   const copySelection = useCallback(() => {
-    const current = appRef.current, items = [...new Set((current?.editor.list || []).map(item => mindMap(item) || item))]
-    items.filter(item => isConnector(item) && item.data?.labelId).forEach(item => { const label = findItem(current?.tree, String(item.data?.labelId || '')); if (label && !items.includes(label)) items.push(label) })
-    clipboardRef.current = items.map(elementJSON)
+    const current = appRef.current
+    clipboardRef.current = current ? selectionForInsertion(current).map(toPersistedCanvasScene) : []
     return clipboardRef.current
-  }, [elementJSON])
+  }, [selectionForInsertion])
 
   const pasteSelection = useCallback(() => {
     const current = appRef.current
@@ -2024,7 +2040,7 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
     return matches
   }, [flushContent, snapshot])
 
-  const revealElements = useCallback((ids: string[], options: CanvasRevealOptions = {}): CanvasRevealResult => {
+  const revealElements = useCallback((ids: string[], options: CanvasRevealOptions = {}, keepZoom = false): CanvasRevealResult => {
     const current = appRef.current, host = hostRef.current
     const result: CanvasRevealResult = { revealed: false, elementIds: [], missingIds: [], hiddenIds: [] }
     if (!current || !host) { result.missingIds = [...ids]; return result }
@@ -2041,7 +2057,7 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
     const width = Math.max(...found.map(b => b.x + b.width)) - x, height = Math.max(...found.map(b => b.y + b.height)) - y
     const padding = Math.max(0, Math.min(options.padding ?? 48, host.clientWidth / 3, host.clientHeight / 3))
     const scale = Number(current.tree.scaleX || 1)
-    const factor = Math.min((host.clientWidth - padding * 2) / Math.max(width, 1), (host.clientHeight - padding * 2) / Math.max(height, 1), Math.max(0.001, options.maxZoom ?? 1) / scale)
+    const factor = keepZoom ? 1 : Math.min((host.clientWidth - padding * 2) / Math.max(width, 1), (host.clientHeight - padding * 2) / Math.max(height, 1), Math.max(0.001, options.maxZoom ?? 1) / scale)
     if (!Number.isFinite(factor) || factor <= 0) return result
     const tree = current.tree
     // World bounds include ancestor transforms and current viewport; change only view state.
@@ -2102,7 +2118,7 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
     },
     undo, redo, flush: () => { if (textBridgeRef.current?.isComposing) appRef.current?.editor.closeInnerEditor(); flushContent() },
     groupSelection, ungroupSelection,
-    revealElements,
+    revealElements: (ids, options) => revealElements(ids, options),
     revealAnchor: (anchor, options) => {
       const resolved = propsRef.current.model?.resolveAnchor(anchor)
       const result = revealElements(resolved?.elementIds || [], options)
@@ -2309,9 +2325,15 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
           {externalActions.map(renderHostAction)}
         </div>}
 
-        {props.showZoomControls !== false && <div className="board-bottom-controls">
+        {props.showZoomControls !== false && <div className="board-bottom-controls" style={{
+          maxWidth: 'calc(100% - var(--board-right) - var(--aidcanvas-bottom-right-offset, 64px) - 82px)',
+          flexWrap: 'wrap', rowGap: 6,
+        }}>
           {!isReadOnly && <div className="board-history-controls" role="toolbar" aria-label={t('toolbar.actions')}><IconButton label={t('toolbar.undo')} icon={<BoardIcon name="undo" size={18} />} disabled={!historyState.canUndo} onClick={undo} /><span className="header-panel-divider" /><IconButton label={t('toolbar.redo')} icon={<BoardIcon name="redo" size={18} />} disabled={!historyState.canRedo} onClick={redo} /></div>}
-          <div className="zoom-controls" role="toolbar" aria-label={t('zoom.navigation')}>
+          <div className="zoom-controls" style={{ marginLeft: 'auto' }} role="toolbar" aria-label={t('zoom.navigation')}>
+            <IconButton label={t('zoom.center')} icon={<BoardIcon name="center" size={20} />} onClick={() => {
+              if (app) revealElements(app.tree.children.filter(item => !item.skipJSON && item.id).map(item => item.id!), {}, true)
+            }} />
             <IconButton label={t('toolbar.hand')} icon={<BoardIcon name="hand" size={20} />} active={activeKey === 'hand'} onClick={() => chooseCanvasTool(activeKey === 'hand' ? 'init' : 'hand')} /><span className="header-panel-divider" />
             <IconButton label={t('zoom.out')} icon={<BoardIcon name="minus" size={18} />} onClick={() => zoom('out')} />
             <Popover label={t('zoom.menu')} icon={<span className="zoom-value">{zoomPercent}%</span>} className="zoom-popover">

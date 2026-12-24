@@ -126,6 +126,7 @@ export default {
   "menu.help": "ヘルプ",
   "menu.shortcuts": "キーボードショートカット",
   "menu.close": "閉じる",
+  "zoom.center": "コンテンツの中心に移動",
   "zoom.fit": "サイズに合わせるためにズーム",
   "zoom.selection": "選択範囲にズームする",
   "zoom.menu": "ズームオプション",

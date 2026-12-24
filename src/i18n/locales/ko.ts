@@ -126,6 +126,7 @@ export default {
   "menu.help": "도움말",
   "menu.shortcuts": "키보드 단축키",
   "menu.close": "닫기",
+  "zoom.center": "콘텐츠 중심으로 이동",
   "zoom.fit": "사이즈에 맞게 확대",
   "zoom.selection": "선택 영역에 줌인",
   "zoom.menu": "줌 옵션",

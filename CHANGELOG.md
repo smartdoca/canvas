@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.25 — 2026-12-24
+
+- Keep duplicated and pasted template cards next to their originals, including inside transformed groups.
+- Align table controls with the row and column edges and keep their menus accessible in short embedded editors.
+- Center visible content without changing zoom in edit and read-only views.
+
 ## 0.5.24 — 2026-12-12
 
 - Show a labeled Mermaid import button next to the upper-left Canvas menu. The menu includes the same action near its top.

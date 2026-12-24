@@ -126,6 +126,7 @@ export default {
   "menu.help": "幫助",
   "menu.shortcuts": "鍵盤快捷鍵",
   "menu.close": "關閉",
+  "zoom.center": "定位到內容中心",
   "zoom.fit": "適合畫布",
   "zoom.selection": "適合選區",
   "zoom.menu": "縮放選項",

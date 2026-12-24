@@ -126,6 +126,7 @@ export default {
   "menu.help": "Ayuda",
   "menu.shortcuts": "Atajes de teclado",
   "menu.close": "Cerrar",
+  "zoom.center": "Centrar en el contenido",
   "zoom.fit": "Ajustar para ajustarse",
   "zoom.selection": "Ajustar a la selección",
   "zoom.menu": "Opciones de zoom",
