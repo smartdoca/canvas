@@ -616,3 +616,11 @@ export function createHistoryRestore(checkpoint: CanvasCheckpoint, newEpochId: s
     } finally { doc.destroy() }
   } finally { historical.dispose() }
 }
+
+export { canvasIndex } from './comparison'
+
+export * from './commands'
+export { CanvasCommandError } from './commandError'
+export { nativeCanvasElement } from './elements'
+
+export * from './resources'

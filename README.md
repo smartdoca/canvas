@@ -120,3 +120,7 @@ Pass `colorMode="dark"` to `CanvasEditor` to switch the drawing and controls to 
 ### Import a Mermaid flowchart
 
 Open the upper-left main menu and choose **Insert Mermaid flowchart**. Paste `flowchart LR` or `graph LR` code and confirm to append a group of editable nodes and connections. The existing scene remains in place, and the import is one undoable Canvas change.
+
+## Integration changes in 0.5.26
+
+The model entry exports executeCanvasWorkflow, removeCanvasElements, assertCanvasPrimitiveOperation, canvasIndex, scenePlainText and visitSceneResources. Supply validated commands and authorize resources separately. CanvasCommandError reports invalid model operations. Editing shortcuts in native text target the model history.
