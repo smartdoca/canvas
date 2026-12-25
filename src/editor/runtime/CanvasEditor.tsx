@@ -2239,7 +2239,16 @@ const CanvasContent = forwardRef<CanvasEditorRef, CanvasEditorProps>(function Ca
 
   const locale = resolveLocale(props.locale)
   return <CanvasI18nProvider locale={locale} messages={messages}>
-  <div data-aidcanvas="" data-color-mode={props.colorMode ?? 'light'} lang={locale === 'zh' ? 'zh-CN' : locale} tabIndex={0} onFocus={() => setFocused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false) }} onPointerDown={e => { if (!(e.target as HTMLElement).closest('button,input,textarea,[contenteditable]')) e.currentTarget.focus() }} onDoubleClickCapture={e => { if (isReadOnly) e.stopPropagation() }} className={`canvas-app thinking-canvas${shapesOpen ? ' is-shapes-open' : ''}${outlineOpen ? ' is-drawer-open' : ''}${isReadOnly ? ' is-readonly' : ''}${props.className ? ` ${props.className}` : ''}`} style={{ ...props.theme, ...props.style, ...(backgroundColor ? { '--aidcanvas-background': displayColor(backgroundColor, 'board') } : {}) }}>
+  <div data-aidcanvas="" onKeyDownCapture={event => {
+    if (!propsRef.current.model || isReadOnly || event.nativeEvent.isComposing || event.defaultPrevented ||
+        !(event.target instanceof HTMLElement) || !event.target.isContentEditable ||
+        !event.currentTarget.contains(event.target) || event.altKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 'z') return
+    event.preventDefault()
+    event.stopPropagation()
+    if (event.shiftKey) redo()
+    else undo()
+  }} data-color-mode={props.colorMode ?? 'light'} lang={locale === 'zh' ? 'zh-CN' : locale} tabIndex={0} onFocus={() => setFocused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false) }} onPointerDown={e => { if (!(e.target as HTMLElement).closest('button,input,textarea,[contenteditable]')) e.currentTarget.focus() }} onDoubleClickCapture={e => { if (isReadOnly) e.stopPropagation() }} className={`canvas-app thinking-canvas${shapesOpen ? ' is-shapes-open' : ''}${outlineOpen ? ' is-drawer-open' : ''}${isReadOnly ? ' is-readonly' : ''}${props.className ? ` ${props.className}` : ''}`} style={{ ...props.theme, ...props.style, ...(backgroundColor ? { '--aidcanvas-background': displayColor(backgroundColor, 'board') } : {}) }}>
     {toast && <div className="toast">{toast}</div>}
     {props.showHeader !== false && <header className="app-header">
       <div className="header-actions board-header-panel">
